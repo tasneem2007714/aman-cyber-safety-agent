@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>أمان | AMAN — مستشار الحماية الرقمية</title>
-       <style>
+    <style>
       html, body, #root {
         max-width: 100vw !important;
         overflow-x: hidden !important;
@@ -64,22 +64,30 @@
           box-sizing: border-box !important;
           overflow-x: hidden !important;
         }
-               /* جعل البطاقات مربعات طبيعية بدون تطويل */
-        .steps-grid, .cards-grid, .features-grid, .grid {
+        /* تحويل البطاقات الأربعة إلى مربعات 2×2 متناسقة */
+        main section > div:has(> :nth-child(4):last-child),
+        .hero + section > div,
+        [class*="grid"],
+        [class*="steps"],
+        [class*="cards"] {
           display: grid !important;
           grid-template-columns: repeat(2, 1fr) !important;
-          grid-auto-rows: auto !important;
-          align-items: start !important;
           gap: 10px !important;
         }
-        .steps-grid > *, .cards-grid > *, .features-grid > *, .grid > * {
+        main section > div:has(> :nth-child(4):last-child) > * {
+          aspect-ratio: 1 / 1 !important;
           height: auto !important;
-          min-height: 0 !important;
+          min-height: 150px !important;
           padding: 12px 10px !important;
+          display: flex !important;
+          flex-direction: column !important;
+          justify-content: center !important;
+          align-items: center !important;
+          text-align: center !important;
           font-size: 12px !important;
+          overflow: hidden !important;
         }
-
-        /* جعل المحادثة تأخذ العرض الكامل وتضع القائمة الجانبية تحتها أو فوقها */
+        /* صفحة المحادثة بعرض كامل للهاتف */
         .chat-layout, .chat-grid {
           display: flex !important;
           flex-direction: column !important;
@@ -104,7 +112,6 @@
         }
       }
     </style>
-
   </head>
   <body>
     <div id="root"></div>
