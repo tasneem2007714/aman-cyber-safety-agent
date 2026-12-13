@@ -2,12 +2,81 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/logo.jpg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>أمان</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>أمان | AMAN — مستشار الحماية الرقمية</title>
+    <style>
+      html, body, #root {
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        margin: 0 !important;
+      }
+      @media (max-width: 768px) {
+        .topbar {
+          position: sticky !important;
+          top: 0 !important;
+          z-index: 99 !important;
+          width: 100% !important;
+          max-width: 100vw !important;
+          box-sizing: border-box !important;
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: center !important;
+          gap: 6px !important;
+          padding: 8px 10px !important;
+        }
+        .brand {
+          width: 100% !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 8px !important;
+        }
+        .brand small, .privacy-center-pill {
+          display: none !important;
+        }
+        .brand b {
+          font-size: 16px !important;
+        }
+        .main-nav {
+          width: 100% !important;
+          display: flex !important;
+          justify-content: center !important;
+          gap: 6px !important;
+        }
+        .nav-link {
+          padding: 5px 10px !important;
+          font-size: 12px !important;
+          white-space: nowrap !important;
+        }
+        .top-actions {
+          width: 100% !important;
+          display: flex !important;
+          justify-content: center !important;
+          gap: 8px !important;
+        }
+        .nav-pill, .exit-button {
+          padding: 5px 12px !important;
+          font-size: 12px !important;
+          white-space: nowrap !important;
+        }
+        .hero, .container, main {
+          max-width: 100vw !important;
+          box-sizing: border-box !important;
+          overflow-x: hidden !important;
+        }
+        .chat-layout {
+          flex-direction: column !important;
+          height: auto !important;
+          width: 100% !important;
+        }
+        .chat-sidebar {
+          width: 100% !important;
+          box-sizing: border-box !important;
+          border-left: 0 !important;
+          border-bottom: 1px solid rgba(255,255,255,0.12) !important;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
