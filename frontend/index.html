@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>أمان | AMAN — مستشار الحماية الرقمية</title>
-    <style>
+       <style>
       html, body, #root {
         max-width: 100vw !important;
         overflow-x: hidden !important;
@@ -64,19 +64,42 @@
           box-sizing: border-box !important;
           overflow-x: hidden !important;
         }
-        .chat-layout {
+        /* جعل بطاقات الصفحة الرئيسية مربعات متناسقة (عمودين) */
+        .steps-grid, .cards-grid, .features-grid, .grid {
+          display: grid !important;
+          grid-template-columns: repeat(2, 1fr) !important;
+          gap: 10px !important;
+        }
+        .steps-grid > *, .cards-grid > *, .features-grid > * {
+          padding: 12px 10px !important;
+          font-size: 12px !important;
+        }
+        /* جعل المحادثة تأخذ العرض الكامل وتضع القائمة الجانبية تحتها أو فوقها */
+        .chat-layout, .chat-grid {
+          display: flex !important;
           flex-direction: column !important;
           height: auto !important;
           width: 100% !important;
         }
         .chat-sidebar {
           width: 100% !important;
+          max-width: 100% !important;
           box-sizing: border-box !important;
           border-left: 0 !important;
           border-bottom: 1px solid rgba(255,255,255,0.12) !important;
         }
+        .chat-main {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-height: 75vh !important;
+          box-sizing: border-box !important;
+        }
+        .message-content {
+          max-width: 88% !important;
+        }
       }
     </style>
+
   </head>
   <body>
     <div id="root"></div>
