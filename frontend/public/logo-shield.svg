@@ -1,0 +1,48 @@
+<svg xmlns="http://w3.org" viewBox="0 0 240 240" width="240" height="240">
+
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.32"/>
+      <stop offset="70%" stop-color="#0ea5e9" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#060d1a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <circle cx="120" cy="120" r="115" fill="url(#bgGlow)"/>
+  <circle cx="120" cy="120" r="98" fill="none" stroke="#22d3ee" stroke-width="1" stroke-dasharray="6 6" opacity="0.45"/>
+
+  <!-- خطوط دوائر إلكترونية -->
+  <g stroke="#22d3ee" stroke-width="1.6" fill="none" opacity="0.65">
+    <path d="M22 105 H55 L65 115"/><circle cx="20" cy="105" r="3" fill="#22d3ee"/>
+    <path d="M218 105 H185 L175 115"/><circle cx="220" cy="105" r="3" fill="#22d3ee"/>
+    <path d="M35 145 H62 L72 135"/><circle cx="33" cy="145" r="3" fill="#22d3ee"/>
+    <path d="M205 145 H178 L168 135"/><circle cx="207" cy="145" r="3" fill="#22d3ee"/>
+    <path d="M120 198 V222"/><circle cx="120" cy="224" r="3" fill="#22d3ee"/>
+  </g>
+
+  <!-- الدرع الخارجي والداخلي -->
+  <path d="M120 26 L186 52 V114 C186 160 156 194 120 212 C84 194 54 160 54 114 V52 Z"
+        fill="#081629" fill-opacity="0.88" stroke="url(#shieldGrad)" stroke-width="4" filter="url(#neonGlow)"/>
+  <path d="M120 36 L176 59 V113 C176 153 150 183 120 199 C90 183 64 153 64 113 V59 Z"
+        fill="none" stroke="#67e8f9" stroke-width="1.3" opacity="0.6"/>
+
+  <!-- القفل المضيء في المنتصف -->
+  <path d="M98 104 V88 C98 75 108 66 120 66 C132 66 142 75 142 88 V104"
+        fill="none" stroke="#a5f3fc" stroke-width="5.5" stroke-linecap="round" filter="url(#neonGlow)"/>
+  <rect x="88" y="102" width="64" height="54" rx="10"
+        fill="#0c243e" stroke="#67e8f9" stroke-width="3.5" filter="url(#neonGlow)"/>
+  <circle cx="120" cy="123" r="6.5" fill="#67e8f9"/>
+  <path d="M117 127 L115 142 H125 L123 127 Z" fill="#67e8f9"/>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://w3.org" viewBox="0 0 240 240" width="240" height="240">
+
+  <defs>
+    <radialGradient id="centerAura" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.18"/>
+      <stop offset="60%" stop-color="#0ea5e9" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#060d1a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="techGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#22d3ee" stroke-width="0.6" opacity="0.1"/>
+      <circle cx="0" cy="0" r="1.2" fill="#22d3ee" opacity="0.22"/>
+    </pattern>
+  </defs>
+
+  <rect width="1440" height="900" fill="#060d1a"/>
+  <rect width="1440" height="900" fill="url(#techGrid)"/>
+  <rect width="1440" height="900" fill="url(#centerAura)"/>
+
+  <!-- مسارات دوائر إلكترونية يمين ويسار الشاشة -->
+  <g stroke="#22d3ee" stroke-width="1.5" fill="none" opacity="0.32">
+    <path d="M0 160 H180 L230 210 H360"/>
+    <circle cx="364" cy="210" r="4" fill="#22d3ee"/>
+    <path d="M0 340 H120 L160 300 H290 L330 340 H440"/>
+    <circle cx="444" cy="340" r="4" fill="#22d3ee"/>
+    <path d="M0 620 H210 L260 570 H390"/>
+    <circle cx="394" cy="570" r="4" fill="#10b981"/>
+
+    <path d="M1440 160 H1260 L1210 210 H1080"/>
+    <circle cx="1076" cy="210" r="4" fill="#22d3ee"/>
+    <path d="M1440 340 H1320 L1280 300 H1150 L1110 340 H1000"/>
+    <circle cx="996" cy="340" r="4" fill="#22d3ee"/>
+    <path d="M1440 620 H1230 L1180 570 H1050"/>
+    <circle cx="1046" cy="570" r="4" fill="#a855f7"/>
+  </g>
+
+  <!-- نقاط بيانات ثنائية خفيفة -->
+  <g fill="#22d3ee" font-family="monospace" font-size="11" opacity="0.2">
+    <text x="90" y="145">01001011</text>
+    <text x="1280" y="145">10110100</text>
+    <text x="140" y="605">SHA-256</text>
+    <text x="1240" y="605">AES-GCM</text>
+  </g>
+</svg>
