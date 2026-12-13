@@ -64,16 +64,21 @@
           box-sizing: border-box !important;
           overflow-x: hidden !important;
         }
-        /* جعل بطاقات الصفحة الرئيسية مربعات متناسقة (عمودين) */
+               /* جعل البطاقات مربعات طبيعية بدون تطويل */
         .steps-grid, .cards-grid, .features-grid, .grid {
           display: grid !important;
           grid-template-columns: repeat(2, 1fr) !important;
+          grid-auto-rows: auto !important;
+          align-items: start !important;
           gap: 10px !important;
         }
-        .steps-grid > *, .cards-grid > *, .features-grid > * {
+        .steps-grid > *, .cards-grid > *, .features-grid > *, .grid > * {
+          height: auto !important;
+          min-height: 0 !important;
           padding: 12px 10px !important;
           font-size: 12px !important;
         }
+
         /* جعل المحادثة تأخذ العرض الكامل وتضع القائمة الجانبية تحتها أو فوقها */
         .chat-layout, .chat-grid {
           display: flex !important;
