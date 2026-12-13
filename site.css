@@ -405,22 +405,32 @@ button { cursor: pointer; }
 .unlock-overlay { position: fixed; inset: 0; background: #0009; display: grid; place-items: center; z-index: 30; padding: 20px; }
 .unlock-card { position: relative; background: #0c172a; border: 1px solid var(--cyan); border-radius: 20px; padding: 28px; width: min(380px, 100%); color: #fff; text-align: center; }
 
-@media (max-width: 960px) {
-  .guidance-grid { grid-template-columns: repeat(2, 1fr); }
-  .chat-layout { grid-template-columns: 1fr; }
-  .chat-sidebar { display: none; }
+/* ===== التجاوب الكامل مع شاشات الهواتف الذكية والآيفون ===== */
+@media (max-width: 900px) {
+  .grid, .chat-grid {
+    grid-template-columns: 1fr;
+  }
+  .chat-sidebar {
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .privacy-center-pill {
+    display: none;
+  }
+  .chat-layout {
+    height: auto;
+    min-height: calc(100vh - 140px);
+    flex-direction: column;
+  }
 }
-@media (max-width: 600px) {
-  .guidance-grid, .prompt-suggestions { grid-template-columns: 1fr; }
-  .privacy-center-pill { display: none; }
-}
-/* ===== التجاوب الكامل مع شاشات الهواتف الذكية (Responsive Mobile) ===== */
+
 @media (max-width: 768px) {
   .topbar {
-    flex-wrap: wrap !important;
-    gap: 10px !important;
-    padding: 12px !important;
+    flex-direction: column !important;
+    align-items: center !important;
     justify-content: center !important;
+    gap: 10px !important;
+    padding: 12px 10px !important;
   }
 
   .brand {
@@ -429,36 +439,36 @@ button { cursor: pointer; }
     text-align: center !important;
   }
 
-  .privacy-center-pill {
-    display: none !important;
-  }
-
-  .main-nav {
+  .main-nav,
+  .links {
     width: 100% !important;
-    justify-content: center !important;
+    display: flex !important;
     flex-wrap: wrap !important;
+    justify-content: center !important;
     gap: 6px !important;
   }
 
   .top-actions {
     width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
     justify-content: center !important;
     gap: 8px !important;
   }
 
-  .chat-layout {
-    flex-direction: column !important;
-    height: auto !important;
+  .hero {
+    padding: 28px 14px 20px !important;
   }
 
-  .chat-sidebar {
-    width: 100% !important;
-    border-left: none !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  .hero h1 {
+    font-size: 26px !important;
   }
 
-  .chat-main {
-    min-height: 70vh !important;
+  .chat-stream {
+    padding: 16px 12px !important;
+  }
+
+  .composer-wrap {
+    padding: 8px 12px 14px !important;
   }
 }
-
