@@ -62,8 +62,6 @@ def _clean_domain(raw_domain: str) -> str:
 def lookup_domain_rdap(raw_domain: str) -> dict:
     domain = _clean_domain(raw_domain)
     url = "https://rdap.org" + "/domain/" + domain
- 
-
     resp = requests.get(url, timeout=10, headers={"Accept": "application/rdap+json"})
     if resp.status_code == 404:
         return {"domain": domain, "found": False, "note": "لم يُعثر على سجل RDAP عام لهذا النطاق."}
@@ -95,8 +93,7 @@ def lookup_public_dns(raw_domain: str) -> dict:
     records = {}
     for rtype in ("A", "MX"):
         resp = requests.get(
-                        "https://dns.google" + "/resolve",
-
+            "https://dns.google" + "/resolve",
             params={"name": domain, "type": rtype},
             timeout=8,
         )
@@ -174,7 +171,7 @@ def generate_cybercrime_pdf(case_data: dict, output_dir: str = REPORTS_DIR) -> s
         pdf.set_font("Amiri", size=10)
         disclaimer = (
             "إقرار وتنويه: أُعدّ هذا المستند بناءً على طلب وموافقة المستخدم لتنظيم الأدلة وحفظ بصمتها الرقمية، "
-            "ولا يُعد بلاغاً رسمياً إلا بعد تقديمه شخصياً لوحدة الجرائم الإلكترونية (الأردن - 196)."
+            "ولا يُعد بلاغاً رسمياً إلا بعد تقديمه شخصياً لوحدة الجرائم الإلكترونية في الأردن (رقم الطوارئ الموحد)."
         )
         pdf.multi_cell(0, 7, text=_ar(disclaimer), new_x="LMARGIN", new_y="NEXT", align="R")
     else:
@@ -196,9 +193,10 @@ def generate_cybercrime_pdf(case_data: dict, output_dir: str = REPORTS_DIR) -> s
         pdf.ln(4)
         pdf.multi_cell(
             0, 7,
-            text="Note: Draft digital evidence report generated with user consent. Present to Jordan Cybercrime Unit (196) for official filing.",
+            text="Note: Draft digital evidence report generated with user consent. Contact Jordan Emergency Services / Cybercrime Unit for official filing.",
             new_x="LMARGIN", new_y="NEXT"
         )
 
     pdf.output(filepath)
     return filename
+
