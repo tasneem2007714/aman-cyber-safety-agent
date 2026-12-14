@@ -84,18 +84,24 @@ async def _run_agent_pipeline(
                 shutil.copyfileobj(f.file, buffer)
             saved_paths.append(dest)
 
-    prior_msgs = CHAT_SESSIONS.get(session_id, []) if session_id else []
-    full_context_text = "\n".join(
-        f"المستخدم: {m['content']}" for m in prior_msgs if m.get("role") == "user"
-    )
-    combined_text = f"{full_context_text}\nالمستخدم: {user_text}".strip() if full_context_text else user_text
+prior_msgs = CHAT_SESSIONS.get(session_id, []) if session_id else []
 
-    config = {"configurable": {"thread_id": tid}}
-    initial_state = {
-        "text": combined_text,
-        "image_paths": saved_paths,
-        "approved": False,
-    }
+config = {"configurable": {"thread_id": tid}}
+
+initial_state = {
+    "text": user_text,
+    "image_paths": saved_paths,
+    "conversation_history": [
+        {
+            "role": m["role"],
+            "content": m["content"]
+        }
+        for m in prior_msgs
+        if m.get("role") in ("user", "assistant")
+        and m.get("content")
+    ],
+    "approved": False,
+}
 
     try:
         result = agent.graph.invoke(initial_state, config=config)
