@@ -113,20 +113,21 @@ def analyze_node(state: AgentState) -> Dict[str, Any]:
             "steps": steps,
         }
 
-    analysis = llm.analyze_case(
-        analysis_input,
-        extracted_ocr=extracted_text,
-        conversation_history=state.get("conversation_history") or [],
-    )
-print("AMAN ANALYSIS DEBUG:", analysis, flush=True)
-    
- steps.append("تحليل السياق وتصنيف الحالة")
+  analysis = llm.analyze_case(
+    analysis_input,
+    extracted_ocr=extracted_text,
+    conversation_history=state.get("conversation_history") or [],
+)
 
-    return {
-        "extracted_text": extracted_text,
-        "analysis": analysis,
-        "steps": steps,
-    }
+print("AMAN ANALYSIS DEBUG:", analysis, flush=True)
+
+steps.append("تحليل السياق وتصنيف الحالة")
+
+return {
+    "extracted_text": extracted_text,
+    "analysis": analysis,
+    "steps": steps,
+}
 
 
 def _report_ready(analysis: Dict[str, Any], state: AgentState) -> bool:
