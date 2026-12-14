@@ -200,3 +200,42 @@ def generate_cybercrime_pdf(case_data: dict, output_dir: str = REPORTS_DIR) -> s
     pdf.output(filepath)
     return filename
 
+def check_google_safe_browsing(raw_url):
+    api_key = os.getenv("GOOGLE_SAFE_BROWSING_API_KEY")
+
+    if not api_key:
+        return {
+            "status": "unavailable",
+            "message": "مفتاح فحص Google غير مضبوط."
+        }
+
+    url = str(raw_url).strip()
+
+    if not url.startswith(("http://", "https://")):
+        url = "https://" + url
+
+    parsed = urlparse(url)
+
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("رابط غير صالح.")
+
+    response = requests.get(
+        "https://safebrowsing.googleapis.com/v5/urls:search",
+        params={
+            "key": api_key,
+            "urls": url
+        },
+        timeout=15
+    )
+
+    response.raise_for_status()
+    data = response.json()
+    threats = data.get("threats", [])
+
+    return {
+        "status": "checked",
+        "is_threat": bool(threats),
+        "threats": threats,
+        "source": "Google Safe Browsing"
+    }
+
