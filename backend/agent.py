@@ -73,6 +73,7 @@ def _build_crisis_reply() -> Dict[str, Any]:
     }
 
 
+
 def analyze_node(state: AgentState) -> Dict[str, Any]:
     raw_text = (state.get("text") or "").strip()
     image_paths = state.get("image_paths") or []
@@ -81,12 +82,16 @@ def analyze_node(state: AgentState) -> Dict[str, Any]:
     # استخراج النصوص من الصور المرفقة عبر OCR
     ocr_chunks = []
     for p in image_paths:
-        txt = tools.extract_text_from_image(p)
-        if txt:
-            ocr_chunks.append(txt)
+        try:
+            txt = tools.extract_text_from_image(p)
+            if txt:
+                ocr_chunks.append(txt)
+        except Exception:
+            pass
+
     extracted_text = "\n".join(ocr_chunks)
 
-    # فحص لوحة المفاتيح المقلوبة على آخر سطر كتبه المستخدم
+    # فحص لوحة المفاتيح المقلوبة
     lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
     last_user_line = lines[-1].replace("المستخدم:", "").strip() if lines else raw_text
     fixed = fix_keyboard(last_user_line)
@@ -95,10 +100,11 @@ def analyze_node(state: AgentState) -> Dict[str, Any]:
     if fixed:
         analysis_input += (
             f'\n\n[تنبيه النظام: المستخدم كتب بكيبورد إنجليزي بالخطأ. النص المصحح: "{fixed}". '
-            "تصرّف كأنه كتب النص المصحح، وعلّق بجملة لطيفة خفيفة، ولا تعرّف عن نفسك مرة ثانية بعد أول رد.]"
+            "تصرّف كأنه كتب النص المصحح، ولا تعرّف عن نفسك مرة ثانية بعد أول رد.]"
         )
 
     check_text = f"{raw_text} {fixed or ''}"
+
     if any(kw in check_text for kw in CRISIS_KEYWORDS):
         steps.append("تفعيل بروتوكول الطوارئ الفوري")
         return {
@@ -107,15 +113,14 @@ def analyze_node(state: AgentState) -> Dict[str, Any]:
             "steps": steps,
         }
 
-analysis = llm.analyze_case(
-    analysis_input,
-    extracted_ocr=extracted_text,
-    conversation_history=state.get("conversation_history") or [],
-)
-    if any(kw in check_text for kw in CRISIS_KEYWORDS):
-        analysis = _build_crisis_reply()
+    analysis = llm.analyze_case(
+        analysis_input,
+        extracted_ocr=extracted_text,
+        conversation_history=state.get("conversation_history") or [],
+    )
 
     steps.append("تحليل السياق وتصنيف الحالة")
+
     return {
         "extracted_text": extracted_text,
         "analysis": analysis,
