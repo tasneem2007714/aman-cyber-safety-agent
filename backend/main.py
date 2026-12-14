@@ -149,7 +149,7 @@ async def _run_agent_pipeline(
     analysis = result.get("analysis", {})
     is_crisis = bool(analysis.get("is_crisis"))
     
-offer_report = bool(graph_paused)
+    offer_report = bool(graph_paused)
     
     parts = []
 
@@ -161,11 +161,11 @@ offer_report = bool(graph_paused)
     if summary:
         parts.append(summary)
 
-    # نعرض الخطوات فقط إذا لم يُرجع النموذج رداً طبيعياً
-   for step in steps:
-    clean_step = str(step).strip()
-    if clean_step and clean_step not in summary:
-        parts.append(f"• {clean_step}")
+      # إضافة الخطوات العملية
+    for step in steps:
+        clean_step = str(step).strip()
+        if clean_step and clean_step not in summary:
+            parts.append(f"• {clean_step}")
 
     # نضيف سؤال المتابعة فقط إذا لم يكن الرد يحتوي سؤالاً
     if (
