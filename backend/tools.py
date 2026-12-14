@@ -200,6 +200,7 @@ def generate_cybercrime_pdf(case_data: dict, output_dir: str = REPORTS_DIR) -> s
     pdf.output(filepath)
     return filename
 
+
 def check_google_safe_browsing(raw_url):
     api_key = os.getenv("GOOGLE_SAFE_BROWSING_API_KEY")
 
@@ -227,8 +228,11 @@ def check_google_safe_browsing(raw_url):
         },
         timeout=15
     )
-print("GOOGLE SAFE BROWSING DEBUG:", response.status_code, response.text)
-response.raise_for_status()
+
+    print("GOOGLE SAFE BROWSING DEBUG:", response.status_code, response.text)
+
+    response.raise_for_status()
+
     data = response.json()
     threats = data.get("threats", [])
 
@@ -238,4 +242,3 @@ response.raise_for_status()
         "threats": threats,
         "source": "Google Safe Browsing"
     }
-
