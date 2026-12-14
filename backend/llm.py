@@ -48,7 +48,7 @@ def _fallback_response(text: str, error_msg: str = "") -> Dict[str, Any]:
         "is_crisis": False,
         "report_ready": False,
         "extracted_identifier": "",
-     "summary": f"أنا معك وبسمعك. (تنبيه تقني: {error_msg})",
+"summary": "أنا معك وبسمعك بدون أي أحكام. احكيلي شو اللي صار معك بالضبط حتى أقدر أساعدك خطوة بخطوة.",
 
       "immediate_steps": ["لا تتجاوب مع أي طلب مالي أو تهديد ولا تحذف أي رسائل."],
         "evidence_summary": text[:200],
@@ -60,7 +60,7 @@ def _fallback_response(text: str, error_msg: str = "") -> Dict[str, Any]:
 def analyze_case(user_text: str, extracted_ocr: str = "") -> Dict[str, Any]:
     try:
         client = get_client()
-        model_name = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+model_name = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
 
         content = user_text.strip()
         if extracted_ocr.strip():
