@@ -148,29 +148,32 @@ summary = str(analysis.get("summary") or "").strip()
 steps = analysis.get("immediate_steps") or []
 next_question = str(analysis.get("next_question") or "").strip()
 
-# الرد الطبيعي هو الأساس
-if summary:
-    parts.append(summary)
+    # الرد الطبيعي هو الأساس
+    if summary:
+        parts.append(summary)
 
-# لا نعرض قائمة خطوات إذا كانت مجرد تكرار لنفس الرد
-if steps and not summary:
-    parts.extend(f"• {str(s).strip()}" for s in steps if str(s).strip())
+    # عدم تكرار النصائح
+    if steps and not summary:
+        parts.extend(
+            f"• {str(s).strip()}"
+            for s in steps
+            if str(s).strip()
+        )
 
-# نعرض سؤال المتابعة فقط إذا لم يكن مكرراً داخل الرد
-if next_question and next_question not in summary:
-    parts.append(next_question)
+    # عدم تكرار سؤال المتابعة
+    if next_question and next_question not in summary:
+        parts.append(next_question)
 
-if offer_report:
-    parts.append(
-        "إذا بتحبي، بنقدر نجهز تقرير يوثق اللي صار، "
-        "وبنستأذنك قبل إنشائه."
+    if offer_report:
+        parts.append(
+            "إذا بتحبي، بنقدر نجهز تقرير يوثق اللي صار، "
+            "وبنستأذنك قبل إنشائه."
+        )
+
+    reply_text = "\n\n".join(parts) or (
+        "أهلاً فيك، احكيلي شو اللي صار؟ أنا معك."
     )
 
-reply_text = "\n\n".join(parts) or (
-    "أهلاً فيك، احكيلي شو اللي صار؟ أنا معك."
-)
-
-    
     # حفظ المحادثة في قاعدة البيانات
     if session_id:
         updated_history = prior_msgs + [
@@ -183,6 +186,7 @@ reply_text = "\n\n".join(parts) or (
         "thread_id": tid,
         "reply": reply_text,
         "crisis": is_crisis,
+
         "approval": {
             "thread_id": tid,
             "summary": analysis.get("evidence_summary")
