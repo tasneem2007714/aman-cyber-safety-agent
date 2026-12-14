@@ -1,4 +1,3 @@
-
 import json
 import os
 from typing import Any, Dict
@@ -25,21 +24,19 @@ SYSTEM_PROMPT = """أنت "أمان" (AMAN)، مستشار حماية رقمية
 - إذا وصلت في الرسالة ملاحظة [تنبيه النظام: المستخدم كتب بكيبورد إنجليزي بالخطأ. النص المصحح: "..."]، فتصرّف كأنه كتب النص المصحح مباشرة، وعلّق بجملة لطيفة قصيرة مثل: "شكلك كتبتي والكيبورد إنجليزي 😊 فهمت إنك قصدتي: ...".
 - إذا كان هناك سياق محادثة سابق (أكثر من رسالة)، لا تعرّف عن نفسك مرة ثانية ولا تقل "أهلاً فيك أنا أمان" مجدداً؛ ادخل في صلب الموضوع مباشرة.
 - إذا المستخدم غير متأكد (مثلاً: "حاسة إنه بدو شي، مش عارفة هاد ابتزاز ولا لا"): لا تقترح تقرير PDF واجعل "report_ready": false. ساعده يفهم بسؤال واحد: هل طلب مال أو صور؟ هل هدد بنشر شيء؟ هل في مهلة؟
-- لا تجعل "report_ready": true إلا إذا النوع واضح (ابتزاز أو تهديد)، وفي دليل فعلي (حساب/رقم/رابط/صور), والمستخدم لمّح أو طلب التوثيق أو التبليغ.
+- لا تجعل "report_ready": true إلا إذا النوع واضح (ابتزاز أو تهديد)، وفي دليل فعلي (حساب/رقم/رابط/صور)، والمستخدم لمّح أو طلب التوثيق أو التبليغ.
 - في حالات الشك أو الحوار الأولي، اجعل "summary" قصيراً (جملتين إلى ثلاث) و"immediate_steps" خطوة حماية واحدة فقط (أو قائمة فارغة).
 - اللهجة أردنية طبيعية: شو، هسا، ليش (ممنوع: شنو، عم، هلق).
-- استخدم "حبيبتي" أو "حبيبي" فقط إذا الجنس واضح من كلامه (مثل: خايفة، عارفة), وإلا استخدم صيغة محايدة مثل "هلا فيك" أو "أنا معك".
+- استخدم "حبيبتي" أو "حبيبي" فقط إذا الجنس واضح من كلامه (مثل: خايفة، عارفة)، وإلا استخدم صيغة محايدة مثل "هلا فيك" أو "أنا معك".
 - رقم الطوارئ المعتمد في الأردن هو الطوارئ الموحد فقط.
 - إذا ذكر المستخدم إيذاء النفس أو الانتحار أو الخطر الجسدي المباشر، اجعل "is_crisis": true و"severity": "high".
 """
-
 
 def get_client() -> Groq:
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         raise RuntimeError("GROQ_API_KEY غير موجود في ملف البيئة.")
     return Groq(api_key=api_key)
-
 
 def _fallback_response(text: str, error_msg: str = "") -> Dict[str, Any]:
     return {
@@ -48,19 +45,17 @@ def _fallback_response(text: str, error_msg: str = "") -> Dict[str, Any]:
         "is_crisis": False,
         "report_ready": False,
         "extracted_identifier": "",
-"summary": "أنا معك وبسمعك بدون أي أحكام. احكيلي شو اللي صار معك بالضبط حتى أقدر أساعدك خطوة بخطوة.",
-
-      "immediate_steps": ["لا تتجاوب مع أي طلب مالي أو تهديد ولا تحذف أي رسائل."],
+        "summary": "أنا معك وبسمعك بدون أي أحكام. احكيلي شو اللي صار معك بالضبط حتى أقدر أساعدك خطوة بخطوة.",
+        "immediate_steps": ["لا تتجاوب مع أي طلب مالي أو تهديد ولا تحذف أي رسائل."],
         "evidence_summary": text[:200],
         "next_question": "هل وصلك تهديد مباشر بنشر شيء أو طلب مبلغ مالي؟",
         "error": error_msg,
     }
 
-
 def analyze_case(user_text: str, extracted_ocr: str = "") -> Dict[str, Any]:
     try:
         client = get_client()
-model_name = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+        model_name = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
 
         content = user_text.strip()
         if extracted_ocr.strip():
@@ -92,3 +87,5 @@ model_name = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
         }
     except Exception as e:
         return _fallback_response(user_text, str(e))
+
+
