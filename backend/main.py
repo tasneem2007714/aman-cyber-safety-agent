@@ -80,6 +80,7 @@ def health():
 @app.get("/chat/history/{session_id}")
 def get_chat_history(session_id: str):
     return {"messages": get_session_history(session_id)}
+
 async def _run_agent_pipeline(
     user_text: str,
     files: Optional[List[UploadFile]] = None,
@@ -92,39 +93,47 @@ async def _run_agent_pipeline(
         for f in files:
             if not f.filename:
                 continue
+
             ext = os.path.splitext(f.filename)[1]
             safe_name = f"{tid}_{uuid.uuid4().hex[:8]}{ext}"
             dest = os.path.join(UPLOADS_DIR, safe_name)
+
             with open(dest, "wb") as buffer:
                 shutil.copyfileobj(f.file, buffer)
+
             saved_paths.append(dest)
-            
-prior_msgs = get_session_history(session_id) if session_id else []
 
-config = {"configurable": {"thread_id": tid}}
+    # استرجاع المحادثة السابقة
+    prior_msgs = get_session_history(session_id) if session_id else []
 
-initial_state = {
-    "text": user_text,
-    "image_paths": saved_paths,
-    "conversation_history": [
-        {
-            "role": m["role"],
-            "content": m["content"]
-        }
-        for m in prior_msgs
-        if m.get("role") in ("user", "assistant")
-        and m.get("content")
-    ],
-    "approved": False,
-}
+    config = {"configurable": {"thread_id": tid}}
+
+    initial_state = {
+        "text": user_text,
+        "image_paths": saved_paths,
+        "conversation_history": [
+            {
+                "role": m["role"],
+                "content": m["content"]
+            }
+            for m in prior_msgs
+            if m.get("role") in ("user", "assistant")
+            and m.get("content")
+        ],
+        "approved": False,
+    }
 
     try:
         result = agent.graph.invoke(initial_state, config=config)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"خطأ في تشغيل الوكيل: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"خطأ في تشغيل الوكيل: {str(e)}"
+        )
 
     snapshot = agent.graph.get_state(config)
     graph_paused = "human_approval" in (snapshot.next or ())
+
     analysis = result.get("analysis", {})
     is_crisis = bool(analysis.get("is_crisis"))
 
@@ -133,29 +142,47 @@ initial_state = {
     )
 
     parts = []
+
     if analysis.get("summary"):
         parts.append(analysis["summary"])
+
     if analysis.get("immediate_steps"):
-        steps_txt = "\n".join(f"• {s}" for s in analysis["immediate_steps"])
+        steps_txt = "\n".join(
+            f"• {s}" for s in analysis["immediate_steps"]
+        )
         parts.append(f"خطوات حماية فورية:\n{steps_txt}")
+
     if offer_report:
-        parts.append("💡 بما أن الحالة تستدعي التوثيق، بنصحك نجهّز ملف أدلة منظم (PDF) ببصمة رقمية حتى يكون جاهز إذا قررت تبلغ وحدة الجرائم الإلكترونية.")
+        parts.append(
+            "💡 بما أن الحالة تستدعي التوثيق، بنصحك نجهّز ملف أدلة "
+            "منظم (PDF) ببصمة رقمية حتى يكون جاهز إذا قررت تبلغ "
+            "وحدة الجرائم الإلكترونية."
+        )
+
     if analysis.get("next_question"):
         parts.append(analysis["next_question"])
-    reply_text = "\n\n".join(parts) or "أنا معك، احكيلي تفاصيل أكثر حتى أقدر أساعدك."
 
+    reply_text = "\n\n".join(parts) or (
+        "أنا معك، احكيلي تفاصيل أكثر حتى أقدر أساعدك."
+    )
+
+    # حفظ المحادثة في قاعدة البيانات
     if session_id:
-    updated_history = prior_msgs + [
-        {"role": "user", "content": user_text},
-        {"role": "assistant", "content": reply_text},
-    ]
-    save_session_history(session_id, updated_history)
+        updated_history = prior_msgs + [
+            {"role": "user", "content": user_text},
+            {"role": "assistant", "content": reply_text},
+        ]
+        save_session_history(session_id, updated_history)
 
     return {
         "thread_id": tid,
         "reply": reply_text,
         "crisis": is_crisis,
-        "approval": {"thread_id": tid, "summary": analysis.get("evidence_summary") or analysis.get("case_type")} if offer_report else None,
+        "approval": {
+            "thread_id": tid,
+            "summary": analysis.get("evidence_summary")
+            or analysis.get("case_type")
+        } if offer_report else None,
         "awaiting_approval": offer_report,
         "waiting_approval": offer_report,
         "analysis": analysis,
@@ -165,6 +192,7 @@ initial_state = {
         "steps": result.get("steps", []),
         "pdf_url": None,
     }
+
 
 @app.post("/chat")
 async def chat_endpoint(
