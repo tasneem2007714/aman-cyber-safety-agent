@@ -86,12 +86,12 @@ export default function Chat() {
             <span className="trace-dot">✓</span>
             <span>استقبال وتحليل الرسالة</span>
           </div>
-          <div className={`trace-step ${messages.length > 1 ? 'done' : ''}`}>
-            <span className="trace-dot">✓</span>
+          <div className={`trace-step ${messages.some((m) => m.imgs?.length) ? 'done' : ''}`}>
+            <span className="trace-dot">{messages.some((m) => m.imgs?.length) ? '✓' : '○'}</span>
             <span>استخراج النصوص (OCR + SHA-256)</span>
           </div>
-          <div className={`trace-step ${messages.length > 1 ? 'done' : ''}`}>
-            <span className="trace-dot">✓</span>
+          <div className={`trace-step ${messages.some((m) => m.role === 'user' && /[a-z0-9-]+\.[a-z]{2,}/i.test(m.content || '')) ? 'done' : ''}`}>
+            <span className="trace-dot">{messages.some((m) => m.role === 'user' && /[a-z0-9-]+\.[a-z]{2,}/i.test(m.content || '')) ? '✓' : '○'}</span>
             <span>فحص الروابط والمجالات (RDAP/DNS)</span>
           </div>
           <div className={`trace-step ${messages.some((m) => m.approval) ? 'active' : ''}`}>
@@ -150,7 +150,7 @@ export default function Chat() {
                   <div className="notice-card urgent">
                     <b>🚨 سلامتك أولاً</b>
                     <p>
-                      إذا كنت في خطر مباشر، تواصل مع شخص موثوق واطلب المساعدة الطارئة المحلية فوراً (196 / 110).
+                      إذا في خطر مباشر، رقم الطوارئ 911، والأحسن يكون معك شخص قريب بتثق فيه.
                     </p>
                   </div>
                 )}
@@ -261,3 +261,4 @@ export default function Chat() {
     </main>
   )
 }
+
