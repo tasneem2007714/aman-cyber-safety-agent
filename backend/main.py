@@ -261,18 +261,42 @@ async def approve_endpoint(
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"خطأ أثناء توليد التقرير: {str(e)}")
 
+
 @app.post("/api/check-url")
 async def domain_check(domain: str = Form(...), consent: bool = Form(True)):
     if not consent:
-        raise HTTPException(status_code=400, detail="يجب الموافقة على إجراء الفحص الخارجي.")
+        raise HTTPException(
+            status_code=400,
+            detail="يجب الموافقة على إجراء الفحص الخارجي."
+        )
+
     try:
         rdap_data = tools.lookup_domain_rdap(domain)
         dns_data = tools.lookup_public_dns(domain)
-        return {"domain": domain, "rdap": rdap_data, "dns": dns_data}
+
+        try:
+            safe_browsing_data = tools.check_google_safe_browsing(domain)
+        except Exception:
+            safe_browsing_data = {
+                "status": "unavailable",
+                "message": "تعذر إكمال فحص Google حالياً."
+            }
+
+        return {
+            "domain": domain,
+            "rdap": rdap_data,
+            "dns": dns_data,
+            "safe_browsing": safe_browsing_data
+        }
+
     except ValueError as ve:
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"تعذر الاتصال بخدمة الفحص الخارجي: {str(e)}")
+        raise HTTPException(
+            status_code=502,
+            detail=f"تعذر الاتصال بخدمة الفحص الخارجي: {str(e)}"
+        )
+
 
 @app.post("/check-url")
 async def check_url_alias(domain: str = Form(...), consent: bool = Form(True)):
