@@ -129,11 +129,13 @@ def analyze_node(state: AgentState) -> Dict[str, Any]:
     }
   
 def _report_ready(analysis: Dict[str, Any], state: AgentState) -> bool:
-    has_evidence = bool(state.get("image_paths")) or bool(analysis.get("extracted_identifier")) or bool(URL_REGEX.search(state.get("text") or ""))
+    cyber_cases = ("ابتزاز إلكتروني", "تهديد", "نصب واحتيال")
+    has_source = bool((state.get("text") or "").strip()) or bool(state.get("image_paths"))
+
     return (
         bool(analysis.get("report_ready"))
-        and analysis.get("case_type") in ("ابتزاز إلكتروني", "تهديد", "نصب واحتيال")
-        and has_evidence
+        and analysis.get("case_type") in cyber_cases
+        and has_source
     )
 
 
@@ -144,11 +146,12 @@ def route_after_analyze(state: AgentState) -> str:
     if analysis.get("error"):
         return "end"
 
-    if analysis.get("is_crisis"):
+    cyber_cases = ("ابتزاز إلكتروني", "تهديد", "نصب واحتيال")
+
+    if analysis.get("is_crisis") and analysis.get("case_type") not in cyber_cases:
         return "end"
 
     return "tools" if _report_ready(analysis, state) else "end"
-
 
 
 def tools_node(state: AgentState) -> Dict[str, Any]:
