@@ -9,7 +9,21 @@ from langgraph.checkpoint.memory import MemorySaver
 import tools, database, llm
 
 load_dotenv()
+KB = {
+    'q':'ض', 'w':'ص', 'e':'ث', 'r':'ق', 't':'ف', 'y':'غ', 'u':'ع', 'i':'ه', 'o':'خ', 'p':'ح',
+    '[':'ج', ']':'د', 'a':'ش', 's':'س', 'd':'ي', 'f':'ب', 'g':'ل', 'h':'ا', 'j':'ت', 'k':'ن',
+    'l':'م', ';':'ك', "'":'ط', 'z':'ئ', 'x':'ء', 'c':'ؤ', 'v':'ر', 'b':'لا', 'n':'ى', 'm':'ة',
+    ',':'و', '.':'ز', '/':'ظ', '`':'ذ'
+}
 
+def fix_keyboard(text):
+    t = text.strip()
+    if re.search(r'[\u0600-\u06FF]', t):
+        return None
+    letters = re.findall(r'[A-Za-z]', t)
+    if len(letters) < 3 or len(letters) / max(len(t), 1) < 0.5:
+        return None
+    return ''.join(KB.get(c.lower(), c) for c in t)
 SYSTEM = """
 أنت "أمان" ❤️، وكيل ذكاء اصطناعي متخصص في مساعدة ضحايا الابتزاز والاحتيال الإلكتروني في الأردن.
 
