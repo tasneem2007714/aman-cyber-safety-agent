@@ -228,7 +228,7 @@ def check_google_safe_browsing(raw_url):
         timeout=15
     )
 print("GOOGLE SAFE BROWSING DEBUG:", response.status_code, response.text)
-    response.raise_for_status()
+response.raise_for_status()
     data = response.json()
     threats = data.get("threats", [])
 
