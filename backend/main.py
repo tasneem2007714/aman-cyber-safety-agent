@@ -60,18 +60,29 @@ EXPLICIT_REPORT_WORDS = (
     "تقرير", "ملف ادلة", "ملف أدلة", "توثيق", "pdf", "جهز التقرير", "اعمل تقرير"
 )
 
+
 def _should_offer_report(user_text: str, analysis: dict, has_files: bool, history_len: int) -> bool:
-    if analysis.get("is_crisis") or analysis.get("error"):
+    if analysis.get("error"):
         return False
+
     text_lower = (user_text or "").lower()
+
     if any(w in text_lower for w in EXPLICIT_REPORT_WORDS) or has_files:
         return True
 
     severity = str(analysis.get("severity") or "").lower()
     has_identifier = bool(analysis.get("extracted_identifier"))
-    if history_len >= 2 and (severity in {"high", "medium", "critical"} or has_identifier):
+
+    if analysis.get("is_crisis"):
         return True
+
+    if history_len >= 2 and (
+        severity in {"high", "medium", "critical"} or has_identifier
+    ):
+        return True
+
     return False
+
 
 @app.get("/health")
 def health():
