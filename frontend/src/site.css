@@ -529,6 +529,44 @@ html, body, #root {
     width: auto !important;
   }
 }
+/* ===== إجبار الترتيب العمودي الكامل على الهاتف ===== */
+@media (max-width: 768px) {
+  body #root .chat-stream,
+  body #root .chat-stream.has-messages {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    padding: 12px !important;
+    gap: 12px !important;
+  }
+
+  body #root .message-row,
+  body #root .message-row.user,
+  body #root .message-row.assistant {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    grid-column: 1 / -1 !important;
+    margin: 0 !important;
+  }
+
+  body #root .message-row.user {
+    justify-content: flex-end !important;
+  }
+
+  body #root .message-row.assistant {
+    justify-content: flex-start !important;
+  }
+
+  body #root .message-content {
+    max-width: 85% !important;
+    width: fit-content !important;
+    flex: 0 1 auto !important;
+  }
+}
 
 
   
