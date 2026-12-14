@@ -479,6 +479,56 @@ html, body, #root {
     border-bottom: 1px solid var(--line) !important;
   }
 }
+/* ===== إصلاح تخطيط الرسائل والمربعات على الهاتف (Mobile Fix) ===== */
+@media (max-width: 768px) {
+  /* جعل بطاقات الصفحة الرئيسية مربعات 2x2 */
+  .grid, .steps-grid, .cards-grid, [class*="grid"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* جعل عمود المحادثة يأخذ العرض الكامل */
+  .chat-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+  }
+
+  .chat-sidebar {
+    width: 100% !important;
+    border-left: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* ترتيب الرسائل تحت بعضها بعرض كامل (حل مشكلة العمودين) */
+  .chat-stream {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    padding: 15px 10px !important;
+    gap: 12px !important;
+  }
+
+  .message-row {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .message-row.user {
+    justify-content: flex-end !important;
+  }
+
+  .message-row.assistant {
+    justify-content: flex-start !important;
+  }
+
+  .message-content {
+    max-width: 85% !important;
+    width: auto !important;
+  }
+}
 
 
   
