@@ -141,31 +141,36 @@ async def _run_agent_pipeline(
         user_text, analysis, bool(saved_paths), len(prior_msgs)
     )
 
-    parts = []
+  
+parts = []
 
-    if analysis.get("summary"):
-        parts.append(analysis["summary"])
+summary = str(analysis.get("summary") or "").strip()
+steps = analysis.get("immediate_steps") or []
+next_question = str(analysis.get("next_question") or "").strip()
 
-    if analysis.get("immediate_steps"):
-        steps_txt = "\n".join(
-            f"• {s}" for s in analysis["immediate_steps"]
-        )
-        parts.append(f"خطوات حماية فورية:\n{steps_txt}")
+# الرد الطبيعي هو الأساس
+if summary:
+    parts.append(summary)
 
-    if offer_report:
-        parts.append(
-            "💡 بما أن الحالة تستدعي التوثيق، بنصحك نجهّز ملف أدلة "
-            "منظم (PDF) ببصمة رقمية حتى يكون جاهز إذا قررت تبلغ "
-            "وحدة الجرائم الإلكترونية."
-        )
+# لا نعرض قائمة خطوات إذا كانت مجرد تكرار لنفس الرد
+if steps and not summary:
+    parts.extend(f"• {str(s).strip()}" for s in steps if str(s).strip())
 
-    if analysis.get("next_question"):
-        parts.append(analysis["next_question"])
+# نعرض سؤال المتابعة فقط إذا لم يكن مكرراً داخل الرد
+if next_question and next_question not in summary:
+    parts.append(next_question)
 
-    reply_text = "\n\n".join(parts) or (
-        "أنا معك، احكيلي تفاصيل أكثر حتى أقدر أساعدك."
+if offer_report:
+    parts.append(
+        "إذا بتحبي، بنقدر نجهز تقرير يوثق اللي صار، "
+        "وبنستأذنك قبل إنشائه."
     )
 
+reply_text = "\n\n".join(parts) or (
+    "أهلاً فيك، احكيلي شو اللي صار؟ أنا معك."
+)
+
+    
     # حفظ المحادثة في قاعدة البيانات
     if session_id:
         updated_history = prior_msgs + [
