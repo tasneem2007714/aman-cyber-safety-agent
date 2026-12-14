@@ -112,24 +112,22 @@ def analyze_node(state: AgentState) -> Dict[str, Any]:
             "analysis": _build_crisis_reply(),
             "steps": steps,
         }
+    analysis = llm.analyze_case(
+        analysis_input,
+        extracted_ocr=extracted_text,
+        conversation_history=state.get("conversation_history") or [],
+    )
 
-  analysis = llm.analyze_case(
-    analysis_input,
-    extracted_ocr=extracted_text,
-    conversation_history=state.get("conversation_history") or [],
-)
+    print("AMAN ANALYSIS DEBUG:", analysis, flush=True)
 
-print("AMAN ANALYSIS DEBUG:", analysis, flush=True)
+    steps.append("تحليل السياق وتصنيف الحالة")
 
-steps.append("تحليل السياق وتصنيف الحالة")
-
-return {
-    "extracted_text": extracted_text,
-    "analysis": analysis,
-    "steps": steps,
-}
-
-
+    return {
+        "extracted_text": extracted_text,
+        "analysis": analysis,
+        "steps": steps,
+    }
+  
 def _report_ready(analysis: Dict[str, Any], state: AgentState) -> bool:
     has_evidence = bool(state.get("image_paths")) or bool(analysis.get("extracted_identifier")) or bool(URL_REGEX.search(state.get("text") or ""))
     return (
