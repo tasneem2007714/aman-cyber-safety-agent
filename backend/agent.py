@@ -41,6 +41,7 @@ def fix_keyboard(text: str) -> Optional[str]:
 class AgentState(TypedDict, total=False):
     text: str
     image_paths: List[str]
+    conversation_history: List[Dict[str, str]]
     approved: bool
     extracted_text: str
     analysis: Dict[str, Any]
@@ -106,7 +107,11 @@ def analyze_node(state: AgentState) -> Dict[str, Any]:
             "steps": steps,
         }
 
-    analysis = llm.analyze_case(analysis_input, extracted_ocr=extracted_text)
+analysis = llm.analyze_case(
+    analysis_input,
+    extracted_ocr=extracted_text,
+    conversation_history=state.get("conversation_history") or [],
+)
     if any(kw in check_text for kw in CRISIS_KEYWORDS):
         analysis = _build_crisis_reply()
 
