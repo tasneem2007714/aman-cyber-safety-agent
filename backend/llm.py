@@ -88,4 +88,3 @@ def analyze_case(user_text: str, extracted_ocr: str = "") -> Dict[str, Any]:
     except Exception as e:
         return _fallback_response(user_text, str(e))
 
-
