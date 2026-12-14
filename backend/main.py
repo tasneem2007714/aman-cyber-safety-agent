@@ -81,6 +81,7 @@ def health():
 def get_chat_history(session_id: str):
     return {"messages": get_session_history(session_id)}
 
+
 async def _run_agent_pipeline(
     user_text: str,
     files: Optional[List[UploadFile]] = None,
@@ -141,12 +142,11 @@ async def _run_agent_pipeline(
         user_text, analysis, bool(saved_paths), len(prior_msgs)
     )
 
-  
-parts = []
+    parts = []
 
-summary = str(analysis.get("summary") or "").strip()
-steps = analysis.get("immediate_steps") or []
-next_question = str(analysis.get("next_question") or "").strip()
+    summary = str(analysis.get("summary") or "").strip()
+    steps = analysis.get("immediate_steps") or []
+    next_question = str(analysis.get("next_question") or "").strip()
 
     # الرد الطبيعي هو الأساس
     if summary:
@@ -186,7 +186,6 @@ next_question = str(analysis.get("next_question") or "").strip()
         "thread_id": tid,
         "reply": reply_text,
         "crisis": is_crisis,
-
         "approval": {
             "thread_id": tid,
             "summary": analysis.get("evidence_summary")
@@ -201,6 +200,7 @@ next_question = str(analysis.get("next_question") or "").strip()
         "steps": result.get("steps", []),
         "pdf_url": None,
     }
+
 
 
 @app.post("/chat")
