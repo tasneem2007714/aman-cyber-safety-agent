@@ -162,12 +162,10 @@ offer_report = bool(graph_paused)
         parts.append(summary)
 
     # نعرض الخطوات فقط إذا لم يُرجع النموذج رداً طبيعياً
-    elif steps:
-        parts.extend(
-            f"• {str(step).strip()}"
-            for step in steps
-            if str(step).strip()
-        )
+   for step in steps:
+    clean_step = str(step).strip()
+    if clean_step and clean_step not in summary:
+        parts.append(f"• {clean_step}")
 
     # نضيف سؤال المتابعة فقط إذا لم يكن الرد يحتوي سؤالاً
     if (
