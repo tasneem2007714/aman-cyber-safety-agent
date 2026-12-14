@@ -142,36 +142,44 @@ async def _run_agent_pipeline(
         user_text, analysis, bool(saved_paths), len(prior_msgs)
     )
 
-    parts = []
+       parts = []
 
     summary = str(analysis.get("summary") or "").strip()
     steps = analysis.get("immediate_steps") or []
     next_question = str(analysis.get("next_question") or "").strip()
 
-    # الرد الطبيعي هو الأساس
+    # الرد الأساسي
     if summary:
         parts.append(summary)
 
-    # عدم تكرار النصائح
-    if steps and not summary:
+    # نعرض الخطوات فقط إذا لم يُرجع النموذج رداً طبيعياً
+    elif steps:
         parts.extend(
-            f"• {str(s).strip()}"
-            for s in steps
-            if str(s).strip()
+            f"• {str(step).strip()}"
+            for step in steps
+            if str(step).strip()
         )
 
-    # عدم تكرار سؤال المتابعة
-    if next_question and next_question not in summary:
+    # نضيف سؤال المتابعة فقط إذا لم يكن الرد يحتوي سؤالاً
+    if (
+        next_question
+        and next_question not in summary
+        and "؟" not in summary
+        and "?" not in summary
+    ):
         parts.append(next_question)
 
-    if offer_report:
-        parts.append(
-            "إذا بتحبي، بنقدر نجهز تقرير يوثق اللي صار، "
-            "وبنستأذنك قبل إنشائه."
-        )
+    # عرض التقرير مرة واحدة فقط
+    report_message = (
+        "إذا بتحبي، بنقدر نجهز تقرير يوثق اللي صار، "
+        "وبنستأذنك قبل إنشائه."
+    )
 
-    reply_text = "\n\n".join(parts) or (
-        "أهلاً فيك، احكيلي شو اللي صار؟ أنا معك."
+    if offer_report and report_message not in summary:
+        parts.append(report_message)
+
+    reply_text = "\n\n".join(parts).strip() or (
+        "أهلاً فيك 💙 احكيلي شو اللي صار معك؟"
     )
 
     # حفظ المحادثة في قاعدة البيانات
