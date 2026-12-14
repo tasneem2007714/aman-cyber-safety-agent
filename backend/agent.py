@@ -118,7 +118,8 @@ def analyze_node(state: AgentState) -> Dict[str, Any]:
         extracted_ocr=extracted_text,
         conversation_history=state.get("conversation_history") or [],
     )
-
+print("AMAN ANALYSIS DEBUG:", analysis, flush=True)
+    
     steps.append("تحليل السياق وتصنيف الحالة")
 
     return {
