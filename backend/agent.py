@@ -137,11 +137,18 @@ def _report_ready(analysis: Dict[str, Any], state: AgentState) -> bool:
     )
 
 
+
 def route_after_analyze(state: AgentState) -> str:
     analysis = state.get("analysis") or {}
-    if analysis.get("is_crisis") or analysis.get("error"):
+
+    if analysis.get("error"):
         return "end"
+
+    if analysis.get("is_crisis"):
+        return "end"
+
     return "tools" if _report_ready(analysis, state) else "end"
+
 
 
 def tools_node(state: AgentState) -> Dict[str, Any]:
