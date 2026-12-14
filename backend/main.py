@@ -142,7 +142,7 @@ async def _run_agent_pipeline(
         user_text, analysis, bool(saved_paths), len(prior_msgs)
     )
 
-       parts = []
+    parts = []
 
     summary = str(analysis.get("summary") or "").strip()
     steps = analysis.get("immediate_steps") or []
