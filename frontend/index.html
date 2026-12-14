@@ -67,7 +67,6 @@
         /* تحويل البطاقات الأربعة إلى مربعات 2×2 متناسقة */
         main section > div:has(> :nth-child(4):last-child),
         .hero + section > div,
-        [class*="grid"],
         [class*="steps"],
         [class*="cards"] {
           display: grid !important;
@@ -87,7 +86,7 @@
           font-size: 12px !important;
           overflow: hidden !important;
         }
-        /* صفحة المحادثة بعرض كامل للهاتف */
+        /* إصلاح عمود المحادثة على الهاتف بالكامل */
         .chat-layout, .chat-grid {
           display: flex !important;
           flex-direction: column !important;
@@ -107,8 +106,28 @@
           min-height: 75vh !important;
           box-sizing: border-box !important;
         }
+        .chat-stream {
+          display: flex !important;
+          flex-direction: column !important;
+          width: 100% !important;
+          box-sizing: border-box !important;
+          padding: 14px 12px !important;
+        }
+        .message-row {
+          display: flex !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          box-sizing: border-box !important;
+        }
         .message-content {
-          max-width: 88% !important;
+          max-width: 85% !important;
+          width: auto !important;
+          word-break: break-word !important;
+          overflow-wrap: break-word !important;
+        }
+        .message-text {
+          white-space: pre-wrap !important;
+          word-break: break-word !important;
         }
       }
     </style>
