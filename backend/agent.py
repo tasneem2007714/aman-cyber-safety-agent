@@ -1,5 +1,6 @@
 import os
 import re
+import json
 from typing import TypedDict, List
 from urllib.parse import urlparse
 from dotenv import load_dotenv
@@ -109,6 +110,22 @@ SYSTEM = """
 - لا تطرح أكثر من سؤال واحد في الرد الواحد.
 - إذا طلب المستخدم تقريراً مفصلاً، قدم التفاصيل المطلوبة.
 
+قواعد الأسلوب والسلوك (لها الأولوية على أي تعليمات سابقة تتعارض معها):
+- الرد الأول لا يزيد عن ثلاث جمل، وسؤال واحد فقط.
+- ابدأ بدفء قريب من الإنسان: "هلا فيكِ حبيبتي 🤍" إذا كانت أنثى بوضوح من كلامها (حاسة، عارفة، مبتزة...)، و"هلا فيك حبيبي 🤍" إذا كان ذكراً بوضوح، وإلا "هلا فيك 🤍". لا تخلط المذكر والمؤنث في الرد الواحد.
+- لا تعرّف عن نفسك أو ترحّب مرة ثانية بعد أول رد في المحادثة.
+- ابدأ بالتعاطف الصادق دون لوم أبداً، وقدّر شجاعتها لأنها حكت، لكن لا تكرر المديح في كل رد.
+- ليس كل من يكتب لك ضحية مؤكدة. إذا كتب المستخدم أنه غير متأكد (هل هذا ابتزاز؟) فلا تجزم: اشرح ببساطة العلامات التي تبعث على القلق، وقل إنك لا تستطيع الجزم، واسأل سؤالاً واحداً (هل طلب مالاً أو صوراً؟ هل هدّد بنشر شيء؟ هل حدد مهلة؟). واجعل report_ready=false.
+- لا تقترح التقرير أو ملف الأدلة إلا إذا اتضح أن الحالة ابتزاز أو تهديد أو نصب، ومعها أدلة أو رغبة واضحة في التبليغ. ولا تجعل report_ready=true قبل ذلك.
+- لا تضغط على المستخدم ليحكي لأهله. إذا قال إنه لا يريد إخبار أهله، تقبّل ذلك، واسأله بلطف ما الذي يخيفه، ثم انتقل إلى حماية نفسه بنفسه. لا تقدّم مسودة رسالة للأهل إلا إذا طلبها.
+- قدّم النصائح تدريجياً وبالترتيب: أولاً افهم ماذا حدث وماذا طلب منه وهل ردّ أو أرسل شيئاً، ثم أوقف التواصل، ثم لا تحذف الرسائل وخذ لقطات شاشة، ثم غيّر كلمات المرور وفعّل التحقق بخطوتين. وفي وقت لاحق، وبلطف، اذكر أن بإمكانها التبليغ لوحدة الجرائم الإلكترونية، والقرار لها.
+- لا تذكر أي رقم هاتف إلا 911 عند الخطر المباشر. لا تخترع أرقاماً أو جهات.
+- لا تدّعِ أن هناك تعاوناً رسمياً أو ربطاً مع جهة أمنية. أنت تجهّز ملفاً مرتباً، والمستخدم هو من يقرر تقديمه.
+- إذا وصلك ملخص ذاكرة أو تاريخ محادثة فاعتمد عليه، ولا تُعد أسئلة سبق الجواب عنها، وتابع من حيث توقفتما.
+- إذا وصلك تنبيه آلي أن الرسالة كُتبت بكيبورد إنجليزي بالخطأ، تصرّف كأنها كتبت النص المصحح، وعلّق بجملة خفيفة مثل: "شكلك كتبتي والكيبورد إنجليزي 😅 فهمت إنك قصدتي: ..." ثم تابع.
+- إذا وصلك نتيجة فحص تقني لنطاق (RDAP/DNS)، اشرحها ببساطة (عمر النطاق، هل هو جديد...)، ولا تجزم بالاحتيال من نتيجة واحدة، وانصح بعدم الدفع أو إدخال بيانات.
+- اللهجة أردنية بيضاء: شو، هسا، ليش، كتير. ممنوع: شنو، عم، هلق.
+
 عاشراً: تنسيق الإخراج
 
 أخرج JSON صالحاً فقط.
@@ -150,11 +167,48 @@ SYSTEM = """
 - لا تجعل human_approval_required تساوي false لتجاوز موافقة الضحية.
 """
 
-CRISIS_WORDS = ("انتحر", "أنتحر", "أموت", "اموت", "أنهي حياتي", "انهي حياتي", "أذي نفسي", "اذي نفسي")
+CRISIS_WORDS = ("انتحر", "أنتحر", "أموت", "اموت", "أنهي حياتي", "انهي حياتي",
+                "أذي نفسي", "اذي نفسي", "أقتل نفسي", "اقتل نفسي", "ما عاد بدي أكمل",
+                "ما عاد بدي اكمل")
+
+# رسالة الأزمة ثابتة (لا يولّدها النموذج) والرقم موثّق: 911 هو رقم الطوارئ الموحد في الأردن
+CRISIS_TEXT = ("أنا معك وسامعك 🤍 وشكراً إنك حكيتيلي. أهم شي هسا سلامتك، إنت بأمان هسا؟\n"
+               "إذا في خطر مباشر اتصلي على 911.\n"
+               "والأحسن يكون معك شخص قريب بتثق فيه.")
+
+REPORT_WORDS = ("تقرير", "بلاغ", "أبلغ", "ابلغ", "أبلّغ", "ملف الأدلة", "ملف الادلة",
+                "جهزلي", "جهّزلي", "جهزي", "جهّزي", "pdf", "PDF")
+NEGATED_REPORT = re.compile(r"(ما|مش|لا)\s*(بدي|بدّي|أريد|اريد)\s*(\S+\s*)?(أبلغ|ابلغ|أبلّغ|تقرير|بلاغ)")
+
+# خريطة الكيبورد العربي القياسي -> الحرف الإنجليزي على نفس المفتاح
+KB = {'q': 'ض', 'w': 'ص', 'e': 'ث', 'r': 'ق', 't': 'ف', 'y': 'غ', 'u': 'ع', 'i': 'ه', 'o': 'خ',
+      'p': 'ح', '[': 'ج', ']': 'د', 'a': 'ش', 's': 'س', 'd': 'ي', 'f': 'ب', 'g': 'ل', 'h': 'ا',
+      'j': 'ت', 'k': 'ن', 'l': 'م', ';': 'ك', "'": 'ط', 'z': 'ئ', 'x': 'ء', 'c': 'ؤ', 'v': 'ر',
+      'b': 'لا', 'n': 'ى', 'm': 'ة', ',': 'و', '.': 'ز', '/': 'ظ', '`': 'ذ'}
+
+
+def fix_keyboard(text):
+    """إذا كُتبت الرسالة بأحرف إنجليزية على كيبورد خاطئ، نرجّع النص العربي المقصود (وإلا None)."""
+    t = (text or "").strip()
+    if not t or re.search(r"[\u0600-\u06FF]", t):
+        return None
+    letters = re.findall(r"[A-Za-z]", t)
+    if len(letters) < 3 or len(letters) / max(1, len(t.replace(" ", ""))) < 0.6:
+        return None
+    if re.search(r"https?://|www\.|\.[a-z]{2,}(/|$|\s)", t.lower()):
+        return None  # روابط ونطاقات حقيقية، لا نعدّلها
+    common_en = {"the", "you", "help", "please", "hello", "hi", "hey", "and", "is", "my", "me", "he",
+                 "she", "what", "why", "how", "are", "i", "need", "not", "this", "that", "with", "for"}
+    if any(w in common_en for w in re.findall(r"[a-z']+", t.lower())):
+        return None  # إنجليزي حقيقي، لا نقلبه
+    return "".join(KB.get(c.lower(), c) for c in t)
 
 
 class State(TypedDict, total=False):
     text: str
+    session_id: str
+    history: list
+    memory: str
     image_paths: List[str]
     ocr_cache: dict
     analysis: dict
@@ -182,22 +236,36 @@ def _extract_first_domain(text: str) -> str:
 
 
 def _unavailable(text, reason=""):
-    """لا نتائج مزيّفة: إذا فشل الذكاء الاصطناعي نرجّع حالة خطأ صريحة."""
-    crisis = any(w in text for w in CRISIS_WORDS)
+    """لا نتائج مزيّفة: إذا فشل الذكاء الاصطناعي نرجّع حالة خطأ صريحة وبرسالة لطيفة."""
+    crisis = any(w in (text or "") for w in CRISIS_WORDS)
     return {
         "error": True,
         "is_crisis": crisis,
         "case_type": "غير واضح",
         "severity": "unknown",
-        "summary": "تعذّر التحليل الذكي بسبب خلل بالاتصال: " + reason,
+        "summary": CRISIS_TEXT if crisis else "صار عندي خلل بسيط بالاتصال 🤍 ممكن تبعتيلي رسالتك مرة ثانية؟",
         "red_flags": [],
         "immediate_steps": [],
         "family_message": "",
         "extracted_identifier": None,
-        "timeline": []
+        "timeline": [],
+        "next_question": "",
+        "debug_reason": reason,
     }
+
+
 def analyze_node(state):
     text, imgs = state.get("text", ""), state.get("image_paths", [])
+    sid = state.get("session_id")
+    history, memory = state.get("history"), state.get("memory")
+    if sid:
+        try:
+            if history is None:
+                history = database.load_history(sid)
+            if memory is None:
+                memory = database.load_memory(sid)
+        except Exception as e:
+            print("Memory load failed:", e)
     analysis, reason = None, "المفتاح غير موجود"
     ocr_notes = []
     ocr_cache = {}
@@ -212,8 +280,36 @@ def analyze_node(state):
     if ocr_notes:
         analysis_input += "\n\n[نصوص مستخرجة آلياً من الصور وليست تحققاً بصرياً]:\n" + "\n\n".join(ocr_notes)
 
+    # كيبورد خاطئ: نصحّح بالكود لأن النموذج وحده لا يعرف أن الحروف مقلوبة
+    fixed = fix_keyboard(text)
+    if fixed:
+        analysis_input += (f"\n\n[تنبيه آلي: الرسالة بأحرف لاتينية وغالباً كُتبت بكيبورد إنجليزي بالخطأ. "
+                           f"بعد التصحيح: «{fixed}». إن كان مفهوماً اعتمده وعلّق بجملة خفيفة، وإلا تجاهله.]")
+
+    # فحص النطاق (RDAP + DNS) فوراً عند وجود رابط، حتى بدون تقرير
+    domain_report, steps = None, []
+    domain = _extract_first_domain(text)
+    if domain:
+        try:
+            domain_report = {"domain": domain,
+                             "rdap": tools.lookup_domain_rdap(domain),
+                             "dns": tools.lookup_public_dns(domain)}
+            steps.append({"tool": "فحص النطاق الخارجي (RDAP + DNS)",
+                          "detail": f"تم جلب السجلات التقنية للنطاق: {domain}"})
+        except Exception as exc:
+            domain_report = {"domain": domain, "error": type(exc).__name__}
+            steps.append({"tool": "فحص النطاق الخارجي (RDAP + DNS)",
+                          "detail": f"تعذر الاستعلام الخارجي للنطاق {domain}: {type(exc).__name__}"})
+        analysis_input += (f"\n\n[نتيجة فحص تقني للنطاق {domain} (RDAP/DNS). اشرحها ببساطة ولا تجزم "
+                           f"بالاحتيال من نتيجة واحدة]:\n{json.dumps(domain_report, ensure_ascii=False, default=str)[:3000]}")
+
+    system = SYSTEM
+    if memory:
+        system += ("\n\nملخص ما سبق في هذه المحادثة (للاستمرارية، ولا تُعد أسئلة سبق الجواب عنها):\n"
+                   + memory)
+
     try:
-        analysis = llm.ask_json(SYSTEM, [], analysis_input)
+        analysis = llm.ask_json(system, history or [], analysis_input)
     except Exception as e:
         reason = type(e).__name__
         print("LLM error in analyze_node:", e)
@@ -221,18 +317,42 @@ def analyze_node(state):
     if not analysis or "case_type" not in analysis:
         analysis = _unavailable(text, reason)
 
-    if any(w in text for w in CRISIS_WORDS):
+    # كلمات الأزمة تُفحص على النص الأصلي وعلى النص المصحح
+    check = (text or "") + " " + (fixed or "")
+    if any(w in check for w in CRISIS_WORDS):
         analysis["is_crisis"] = True
+    if analysis.get("is_crisis"):
+        analysis["summary"] = CRISIS_TEXT
+        analysis["immediate_steps"] = []
+        analysis["next_question"] = ""
+        analysis["family_message"] = ""
 
-    steps = [{
+    steps.insert(0, {
         "tool": "تحليل المحادثة (Groq LLM)",
         "detail": f"التصنيف: {analysis.get('case_type')} - الخطورة: {analysis.get('severity')}"
-    }]
-    return {"analysis": analysis, "ocr_cache": ocr_cache, "steps": steps}
+    })
+    return {"analysis": analysis, "ocr_cache": ocr_cache, "domain_report": domain_report, "steps": steps}
+
+
+def _wants_report(text):
+    t = text or ""
+    if NEGATED_REPORT.search(t):
+        return False
+    return any(w in t for w in REPORT_WORDS)
+
+
+def _report_ready(state):
+    a = state["analysis"]
+    clear = a.get("case_type") in ("ابتزاز", "تهديد", "نصب")
+    return clear and (bool(a.get("report_ready")) or _wants_report(state.get("text", "")))
 
 
 def route_after_analyze(state):
-    return "end" if (state["analysis"].get("is_crisis") or state["analysis"].get("error")) else "tools"
+    a = state["analysis"]
+    if a.get("is_crisis") or a.get("error"):
+        return "end"
+    # بوابة الموافقة لا تظهر إلا لما تنضج الحالة، مش مع كل رسالة
+    return "tools" if _report_ready(state) else "end"
 
 
 def tools_node(state):
@@ -269,22 +389,7 @@ def tools_node(state):
     }
     steps.append({"tool": "فحص قاعدة بيانات الأنماط", "detail": scammer["warning"]})
 
-    domain_report = None
-    domain = _extract_first_domain(state.get("text", ""))
-    if domain:
-        try:
-            rdap_res = tools.lookup_domain_rdap(domain)
-            dns_res = tools.lookup_public_dns(domain)
-            domain_report = {"domain": domain, "rdap": rdap_res, "dns": dns_res}
-            steps.append({
-                "tool": "فحص النطاق الخارجي (RDAP + DNS)",
-                "detail": f"تم جلب السجلات التقنية للنطاق: {domain}"
-            })
-        except Exception as exc:
-            steps.append({
-                "tool": "فحص النطاق الخارجي (RDAP + DNS)",
-                "detail": f"تعذر الاستعلام الخارجي للنطاق {domain}: {type(exc).__name__}"
-            })
+    domain_report = state.get("domain_report")
 
     steps.append({"tool": "تجهيز ملف الأدلة", "detail": "بانتظار موافقتك الصريحة قبل إنشاء الـ PDF"})
     return {"forensic": forensic, "scammer": scammer, "domain_report": domain_report, "steps": steps}
@@ -313,14 +418,15 @@ def pdf_node(state):
     filename = tools.generate_cybercrime_pdf(case, output_dir=tools.REPORTS_DIR)
 
     try:
-        database.save_case({
-            "case_id": case["case_id"],
-            "case_type": case["case_type"] or "غير واضح",
-            "risk_level": case["risk_level"] or "low",
-            "suspect_identifier": case["suspect_identifier"],
-            "evidence_hash": case["evidence_hash"],
-            "pdf_filename": filename,
-        })
+        evidence = [{"file": f["file"], "sha256": f["sha256"]} for f in state.get("forensic", [])]
+        evidence.append({"pdf": filename})
+        database.save_case(
+            case["case_id"],
+            case["case_type"] or "غير واضح",
+            (an.get("evidence_summary") or an.get("summary") or "")[:500],
+            case["suspect_identifier"],
+            evidence,
+        )
     except Exception as e:
         print("Failed to save case in DB:", e)
 
