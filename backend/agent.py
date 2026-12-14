@@ -120,7 +120,7 @@ def analyze_node(state: AgentState) -> Dict[str, Any]:
     )
 print("AMAN ANALYSIS DEBUG:", analysis, flush=True)
     
-    steps.append("تحليل السياق وتصنيف الحالة")
+ steps.append("تحليل السياق وتصنيف الحالة")
 
     return {
         "extracted_text": extracted_text,
