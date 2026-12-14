@@ -87,4 +87,7 @@ def analyze_case(user_text: str, extracted_ocr: str = "") -> Dict[str, Any]:
         }
     except Exception as e:
         return _fallback_response(user_text, str(e))
+    except Exception as e:
+        print("GROQ_EXACT_ERROR:", repr(e), flush=True)
+        return _fallback_response(user_text, str(e))
 
