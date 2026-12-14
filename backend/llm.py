@@ -48,8 +48,9 @@ def _fallback_response(text: str, error_msg: str = "") -> Dict[str, Any]:
         "is_crisis": False,
         "report_ready": False,
         "extracted_identifier": "",
-        "summary": "أنا معك وبسمعك بدون أي أحكام. احكيلي شو اللي صار معك بالضبط حتى أقدر أساعدك خطوة بخطوة.",
-        "immediate_steps": ["لا تتجاوب مع أي طلب مالي أو تهديد ولا تحذف أي رسائل."],
+     "summary": f"أنا معك وبسمعك. (تنبيه تقني: {error_msg})",
+
+      "immediate_steps": ["لا تتجاوب مع أي طلب مالي أو تهديد ولا تحذف أي رسائل."],
         "evidence_summary": text[:200],
         "next_question": "هل وصلك تهديد مباشر بنشر شيء أو طلب مبلغ مالي؟",
         "error": error_msg,
