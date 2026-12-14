@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { API_BASE } from '../useChat.js'
@@ -11,6 +12,7 @@ export default function EvidencePage() {
   const handleCheck = async (e) => {
     e.preventDefault()
     if (!domain.trim()) return
+
     setLoading(true)
     setError('')
     setResult(null)
@@ -24,8 +26,10 @@ export default function EvidencePage() {
         method: 'POST',
         body: fd,
       })
+
       const data = await res.json()
       if (!res.ok) throw new Error(data.detail || 'فشل فحص النطاق')
+
       setResult(data)
     } catch (err) {
       setError(err.message || 'حدث خطأ أثناء الفحص الخارجي')
@@ -34,6 +38,9 @@ export default function EvidencePage() {
     }
   }
 
+  const safe = result?.safe_browsing
+  const threats = safe?.threats || []
+
   return (
     <div className="container" style={{ padding: '32px 16px', direction: 'rtl' }}>
       <div className="glass-card" style={{ padding: '24px', marginBottom: '20px' }}>
@@ -41,7 +48,7 @@ export default function EvidencePage() {
           <div>
             <h1 style={{ margin: 0, fontSize: '24px' }}>🔍 مختبر تحليل الأدلة والروابط المشبوهة</h1>
             <p style={{ margin: '6px 0 0', opacity: 0.8, fontSize: '14px' }}>
-              فحص خارجي مباشر لسجلات تسجيل النطاقات (RDAP) وخوادم الأسماء (Google Public DNS) دون زيارة الرابط المشبوه.
+              فحص سجلات النطاقات وDNS، والتحقق من التهديدات المعروفة عبر Google Safe Browsing.
             </p>
           </div>
           <Link to="/chat" className="btn btn-primary">
@@ -71,36 +78,80 @@ export default function EvidencePage() {
       </div>
 
       {result && (
-        <div style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
-          <div className="glass-card" style={{ padding: '20px' }}>
-            <h3 style={{ marginTop: 0 }}>🌐 بيانات التسجيل (RDAP)</h3>
-            <p><b>النطاق:</b> {result.rdap?.domain}</p>
-            <p><b>الحالة في السجل:</b> {result.rdap?.found ? 'مسجّل ومعروف' : result.rdap?.note}</p>
-            {result.rdap?.events?.registration && (
-              <p><b>تاريخ الإنشاء:</b> {result.rdap.events.registration}</p>
-            )}
-            {result.rdap?.nameservers?.length > 0 && (
-              <div>
-                <b>خوادم الأسماء (Nameservers):</b>
-                <ul style={{ margin: '6px 0', paddingRight: '18px', direction: 'ltr', textAlign: 'left' }}>
-                  {result.rdap.nameservers.map((ns) => <li key={ns}>{ns}</li>)}
-                </ul>
+        <>
+          <div className="glass-card" style={{
+            padding: '22px',
+            marginBottom: '16px',
+            border: `1px solid ${
+              safe?.status !== 'checked'
+                ? 'rgba(234,179,8,0.5)'
+                : safe?.is_threat
+                  ? 'rgba(244,63,94,0.6)'
+                  : 'rgba(34,197,94,0.5)'
+            }`
+          }}>
+            <h3 style={{ marginTop: 0 }}>🛡️ فحص Google Safe Browsing</h3>
+
+            {safe?.status !== 'checked' ? (
+              <div style={{ color: '#fbbf24' }}>
+                ⚠️ تعذر إكمال الفحص
+                <p>{safe?.message || 'خدمة الفحص غير متاحة حالياً.'}</p>
+              </div>
+            ) : safe.is_threat ? (
+              <div style={{ color: '#fb7185' }}>
+                <h3>⚠️ تحذير: عُثر على تهديد محتمل</h3>
+                <p>أدرجت Google هذا الرابط ضمن نتائج التهديدات المعروفة وقت الفحص.</p>
+                <b>تفاصيل التهديد:</b>
+                <pre style={{ direction: 'ltr', textAlign: 'left', whiteSpace: 'pre-wrap', fontSize: '13px' }}>
+                  {JSON.stringify(threats, null, 2)}
+                </pre>
+                <p>
+                  المصدر: <a href="https://developers.google.com/safe-browsing" target="_blank" rel="noreferrer">Google Safe Browsing</a>
+                </p>
+              </div>
+            ) : (
+              <div style={{ color: '#4ade80' }}>
+                <h3>✓ لم يُعثر على تهديد معروف</h3>
+                <p>لم تجد Google تطابقاً مع قوائم التهديدات المعروفة وقت الفحص.</p>
               </div>
             )}
+
+            <p style={{ fontSize: '12px', opacity: 0.75, marginBottom: 0 }}>
+              هذا الفحص ليس شاملاً، وقد توجد تهديدات غير مكتشفة أو نتائج خاطئة. عدم العثور على تهديد لا يعني أن الرابط آمن 100%.
+            </p>
           </div>
 
-          <div className="glass-card" style={{ padding: '20px' }}>
-            <h3 style={{ marginTop: 0 }}>📡 سجلات الشبكة (Google DNS)</h3>
-            <p><b>عناوين الخادم (A Records):</b></p>
-            <pre style={{ direction: 'ltr', textAlign: 'left', opacity: 0.85, fontSize: '13px' }}>
-              {JSON.stringify(result.dns?.records?.A || [], null, 2)}
-            </pre>
-            <p><b>خوادم البريد (MX Records):</b></p>
-            <pre style={{ direction: 'ltr', textAlign: 'left', opacity: 0.85, fontSize: '13px' }}>
-              {JSON.stringify(result.dns?.records?.MX || [], null, 2)}
-            </pre>
+          <div style={{ display: 'grid', gap: '16px', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
+            <div className="glass-card" style={{ padding: '20px' }}>
+              <h3 style={{ marginTop: 0 }}>🌐 بيانات التسجيل (RDAP)</h3>
+              <p><b>النطاق:</b> {result.rdap?.domain}</p>
+              <p><b>الحالة في السجل:</b> {result.rdap?.found ? 'مسجّل ومعروف' : result.rdap?.note}</p>
+              {result.rdap?.events?.registration && (
+                <p><b>تاريخ الإنشاء:</b> {result.rdap.events.registration}</p>
+              )}
+              {result.rdap?.nameservers?.length > 0 && (
+                <div>
+                  <b>خوادم الأسماء (Nameservers):</b>
+                  <ul style={{ margin: '6px 0', paddingRight: '18px', direction: 'ltr', textAlign: 'left' }}>
+                    {result.rdap.nameservers.map((ns) => <li key={ns}>{ns}</li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            <div className="glass-card" style={{ padding: '20px' }}>
+              <h3 style={{ marginTop: 0 }}>📡 سجلات الشبكة (Google DNS)</h3>
+              <p><b>عناوين الخادم (A Records):</b></p>
+              <pre style={{ direction: 'ltr', textAlign: 'left', opacity: 0.85, fontSize: '13px' }}>
+                {JSON.stringify(result.dns?.records?.A || [], null, 2)}
+              </pre>
+              <p><b>خوادم البريد (MX Records):</b></p>
+              <pre style={{ direction: 'ltr', textAlign: 'left', opacity: 0.85, fontSize: '13px' }}>
+                {JSON.stringify(result.dns?.records?.MX || [], null, 2)}
+              </pre>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   )
