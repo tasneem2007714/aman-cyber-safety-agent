@@ -41,6 +41,21 @@ database.init_db()
 
 CHAT_SESSIONS: Dict[str, List[dict]] = {}
 
+def get_session_history(session_id: str):
+    if not session_id:
+        return []
+
+    history = database.load_history(session_id)
+    CHAT_SESSIONS[session_id] = history
+    return history
+
+
+def save_session_history(session_id: str, history):
+    if not session_id:
+        return
+
+    CHAT_SESSIONS[session_id] = history
+    database.save_history(session_id, history)
 EXPLICIT_REPORT_WORDS = (
     "تقرير", "ملف ادلة", "ملف أدلة", "توثيق", "pdf", "جهز التقرير", "اعمل تقرير"
 )
@@ -64,7 +79,7 @@ def health():
 
 @app.get("/chat/history/{session_id}")
 def get_chat_history(session_id: str):
-    return {"messages": CHAT_SESSIONS.get(session_id, [])}
+    return {"messages": get_session_history(session_id)}
 async def _run_agent_pipeline(
     user_text: str,
     files: Optional[List[UploadFile]] = None,
@@ -83,8 +98,8 @@ async def _run_agent_pipeline(
             with open(dest, "wb") as buffer:
                 shutil.copyfileobj(f.file, buffer)
             saved_paths.append(dest)
-
-prior_msgs = CHAT_SESSIONS.get(session_id, []) if session_id else []
+            
+prior_msgs = get_session_history(session_id) if session_id else []
 
 config = {"configurable": {"thread_id": tid}}
 
@@ -130,8 +145,11 @@ initial_state = {
     reply_text = "\n\n".join(parts) or "أنا معك، احكيلي تفاصيل أكثر حتى أقدر أساعدك."
 
     if session_id:
-        CHAT_SESSIONS.setdefault(session_id, []).append({"role": "user", "content": user_text})
-        CHAT_SESSIONS[session_id].append({"role": "assistant", "content": reply_text})
+    updated_history = prior_msgs + [
+        {"role": "user", "content": user_text},
+        {"role": "assistant", "content": reply_text},
+    ]
+    save_session_history(session_id, updated_history)
 
     return {
         "thread_id": tid,
