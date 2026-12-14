@@ -149,9 +149,7 @@ async def _run_agent_pipeline(
     analysis = result.get("analysis", {})
     is_crisis = bool(analysis.get("is_crisis"))
     
-offer_report = _should_offer_report(
-    user_text, analysis, bool(saved_paths), len(prior_msgs)
-) and graph_paused
+offer_report = bool(graph_paused)
     
     parts = []
 
