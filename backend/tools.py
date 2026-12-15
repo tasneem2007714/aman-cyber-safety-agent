@@ -199,8 +199,6 @@ def generate_cybercrime_pdf(case_data: dict, output_dir: str = REPORTS_DIR) -> s
 
     pdf.output(filepath)
     return filename
-
-
 def check_google_safe_browsing(raw_url):
     api_key = os.getenv("GOOGLE_SAFE_BROWSING_API_KEY")
 
@@ -220,25 +218,67 @@ def check_google_safe_browsing(raw_url):
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise ValueError("رابط غير صالح.")
 
-    response = requests.get(
-        "https://safebrowsing.googleapis.com/v5/urls:search",
-        params={
-            "key": api_key,
-            "urls": url
+    endpoint = "https://safebrowsing.googleapis.com/v4/threatMatches:find"
+
+    payload = {
+        "client": {
+            "clientId": "aman-cyber-safety",
+            "clientVersion": "2.0"
         },
-        timeout=15
-    )
-
-    print("GOOGLE SAFE BROWSING DEBUG:", response.status_code, response.text)
-
-    response.raise_for_status()
-
-    data = response.json()
-    threats = data.get("threats", [])
-
-    return {
-        "status": "checked",
-        "is_threat": bool(threats),
-        "threats": threats,
-        "source": "Google Safe Browsing"
+        "threatInfo": {
+            "threatTypes": [
+                "MALWARE",
+                "SOCIAL_ENGINEERING",
+                "UNWANTED_SOFTWARE",
+                "POTENTIALLY_HARMFUL_APPLICATION"
+            ],
+            "platformTypes": ["ANY_PLATFORM"],
+            "threatEntryTypes": ["URL"],
+            "threatEntries": [
+                {"url": url}
+            ]
+        }
     }
+
+    try:
+        response = requests.post(
+            endpoint,
+            params={"key": api_key},
+            json=payload,
+            timeout=15
+        )
+
+        print("GOOGLE SAFE BROWSING STATUS:", response.status_code)
+
+        response.raise_for_status()
+        data = response.json()
+
+        threats = data.get("matches", [])
+
+        return {
+            "status": "checked",
+            "is_threat": bool(threats),
+            "threats": threats,
+            "message": (
+                "تم العثور على تهديد محتمل لهذا الرابط."
+                if threats else
+                "لم يعثر Google على تهديد معروف لهذا الرابط."
+            ),
+            "source": "Google Safe Browsing"
+        }
+
+    except requests.RequestException as e:
+        print("GOOGLE SAFE BROWSING ERROR:", str(e))
+        return {
+            "status": "unavailable",
+            "message": "تعذر الاتصال بخدمة Google Safe Browsing حالياً."
+        }
+
+    except ValueError as e:
+        print("GOOGLE SAFE BROWSING RESPONSE ERROR:", str(e))
+        return {
+            "status": "unavailable",
+            "message": "تعذر قراءة نتيجة فحص Google حالياً."
+        }
+
+
